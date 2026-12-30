@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F3F2EC">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Claudeクイズ">
+  <title>Quiz Claude Certifications</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- 問題データ（exam_id ごとに1ファイル）-->
+  <!-- 問題集を追加する場合はここに <script src="data/{exam_id}.js"> を1行追加 -->
+  <script src="data/CCAR_F.js"></script>
+  <script src="data/CCAR_P.js"></script>
+  <script src="data/CCDV_F.js"></script>
+  <script src="data/CCDV_P.js"></script>
+
+  <!-- 教科書データ（book_id ごとに1ファイル。並び順がサイドバーの表示順）-->
+  <script src="data/textbooks/CCDV_F.js"></script>
+  <script src="data/textbooks/CCDV_P.js"></script>
+  <script src="data/textbooks/CCAR_F.js"></script>
+  <script src="data/textbooks/CCAR_P.js"></script>
+  <script src="data/textbooks/REG_COMPLIANCE.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+  <header class="app-header">
+    <button id="btn-menu" class="btn-menu" aria-label="メニューを開く" aria-expanded="false" aria-controls="sidebar">☰</button>
+    <h1>Claude 資格試験 クイズ</h1>
+  </header>
+
+  <div class="app-body">
+
+    <!-- スマホ用：メニューを開いている間の背景（タップで閉じる） -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- ================================================================
+         左サイドバー（PCは常時表示／スマホは ☰ で開くメニュー）
+         ================================================================ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section-title">問題集</div>
+      <div id="exam-list">
+        <p class="text-muted">読み込み中...</p>
+      </div>
+      <div class="sidebar-section-title">教科書</div>
+      <div id="book-list"></div>
+      <button id="btn-search-mode" class="btn-search-mode">検索モード</button>
+    </aside>
+
+    <!-- ================================================================
+         右メインエリア（画面切替はここの中）
+         ================================================================ -->
+    <main class="main-content">
+
+      <!-- ホーム画面：試験・モード選択 -->
+      <div id="screen-home" class="screen active">
+        <div id="home-panel">
+          <div class="home-deco">Q</div>
+          <button class="btn btn-primary home-menu-btn" data-open-menu>☰ 問題集・教科書を選ぶ</button>
+        </div>
+      </div>
+
+      <!-- クイズ画面：出題 -->
+      <div id="screen-quiz" class="screen">
+        <div class="quiz-progress">
+          <span id="progress-text">1 / 100問</span>
+          <span id="progress-rate">正答率: -%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div id="progress-bar" class="progress-bar" style="width:0%"></div>
+        </div>
+
+        <div class="card">
+          <div class="question-header">
+            <div id="question-num" class="question-num"></div>
+            <div id="question-history" class="qhist-badges"></div>
+          </div>
+          <div class="question-text" id="question-text"></div>
+          <div class="multiple-hint" id="multiple-hint" style="display:none"></div>
+          <ul class="choices" id="choices"></ul>
+          <div class="quiz-actions">
+            <button id="btn-submit" class="btn btn-primary">回答する</button>
+            <button id="btn-quiz-top" class="btn btn-outline">トップへ戻る</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 解説画面：正誤・解説 -->
+      <div id="screen-answer" class="screen">
+        <div id="result-banner" class="result-banner"></div>
+
+        <div class="card">
+          <h2>選択肢</h2>
+          <ul id="answer-choices" class="answer-choices"></ul>
+        </div>
+
+        <div class="card">
+          <h2>解説</h2>
+          <div id="explanation-text" class="explanation-box"></div>
+        </div>
+
+        <div class="answer-actions">
+          <button id="btn-next" class="btn btn-primary">次の問題へ</button>
+          <button id="btn-answer-top" class="btn btn-outline">トップへ戻る</button>
+          <button id="btn-back-search" class="btn btn-outline" style="display:none">検索結果に戻る</button>
+        </div>
+      </div>
+
+      <!-- 結果画面：スコア -->
+      <div id="screen-result" class="screen">
+        <h1>結果</h1>
+        <div class="card result-score">
+          <div class="score-rate" id="result-rate">0%</div>
+          <div class="score-detail" id="result-detail">0 / 0 問正解</div>
+        </div>
+        <div class="result-actions">
+          <button id="btn-retry-all"   class="btn btn-primary">もう一度（全問）</button>
+          <button id="btn-retry-wrong" class="btn btn-secondary">誤答のみ復習</button>
+          <button id="btn-result-top"  class="btn btn-outline">トップへ戻る</button>
+        </div>
+      </div>
+
+      <!-- 統計画面 -->
+      <div id="screen-stats" class="screen">
+        <h1>統計</h1>
+        <p id="stats-exam-name" class="text-muted" style="margin-bottom:16px"></p>
+
+        <div class="stats-section-title">全体</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">正答率</div>
+            <div class="stat-value" id="stat-all-rate">-%</div>
+            <div class="stat-sub" id="stat-all-detail">- / - 問</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">誤答記録数</div>
+            <div class="stat-value" id="stat-wrong-count">0問</div>
+            <div class="stat-sub">累計誤答（記録中）</div>
+          </div>
+        </div>
+
+        <div class="stats-section-title">直近 100 問</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">正答率</div>
+            <div class="stat-value" id="stat-recent-rate">-%</div>
+            <div class="stat-sub" id="stat-recent-detail">- / - 問</div>
+          </div>
+        </div>
+
+        <div class="stats-section-title wrong-toggle" id="stats-wrong-toggle">
+          誤答問題一覧 <span id="stats-wrong-arrow">▶</span>
+        </div>
+        <div id="stats-wrong-list" class="wrong-list" style="display:none"></div>
+
+        <div class="mt-16">
+          <button id="btn-stats-reset" class="btn btn-danger">統計リセット</button>
+          <button id="btn-stats-top"   class="btn btn-outline">トップへ戻る</button>
+        </div>
+      </div>
+
+      <!-- 検索画面 -->
+      <div id="screen-search" class="screen">
+        <h1>検索モード</h1>
+        <div class="card">
+          <div class="search-input-wrap">
+            <input type="text" id="search-keyword" class="search-input" placeholder="キーワードを入力...">
+            <button id="btn-search-exec" class="btn btn-primary">検索</button>
+          </div>
+          <p id="search-result-count" class="text-muted" style="margin-top:12px"></p>
+        </div>
+        <div id="search-result-list" class="wrong-list" style="display:none"></div>
+      </div>
+
+      <!-- 教科書画面：目次・本文・知識確認問題 -->
+      <div id="screen-textbook" class="screen">
+        <h1 id="tb-title"></h1>
+        <details class="card tb-toc-card" open>
+          <summary>目次</summary>
+          <nav id="tb-toc" class="tb-toc"></nav>
+        </details>
+        <article id="tb-content" class="card tb-content"></article>
+        <button id="btn-tb-top" class="btn-tb-top" title="ページの先頭へ">▲ 先頭へ</button>
+      </div>
+
+    </main>
+  </div><!-- .app-body -->
+</div><!-- .app-layout -->
+
+<script src="js/app.js"></script>
+</body>
+</html>
