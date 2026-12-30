@@ -61,6 +61,7 @@ h1 small{display:block;font-size:.5em;color:var(--sun);-webkit-text-stroke-width
   <div id="pickc" hidden><button id="cl" aria-label="まえの ねこ">◀</button><div><b id="cn"></b><span id="cs"></span></div><button id="cr" aria-label="つぎの ねこ">▶</button></div>
   <div id="grades" hidden><button data-g="lo">1・2年生<span>たしざん、九九、ことば、かんじ</span></button><button data-g="mi">3・4年生<span>わり算、小数、面積、漢字、ことわざ</span></button><button data-g="hi">5・6年生<span>分数、割合、速さ、漢字、ことわざ</span></button></div>
   <button id="nb" hidden></button>
+  <button id="hb" hidden></button>
   <button id="gback" hidden>◀ 学年をえらぶ</button>
   <div id="modes" hidden></div>
 </section>
@@ -105,7 +106,7 @@ h1 small{display:block;font-size:.5em;color:var(--sun);-webkit-text-stroke-width
   <div id="top"><div id="clock">0.0</div><div id="fish">さかな 0</div><button id="snd" aria-label="おとの きりかえ">おと</button><button id="pz" aria-label="ひとやすみ">❚❚</button></div>
   <div id="bar"><b id="gdot"></b><i id="dot"></i></div>
   <div id="flash"></div><div id="q"></div><div id="msg"></div>
-  <div id="pad"><button id="L" aria-label="ひだり">◀</button><button id="R" aria-label="みぎ">▶</button><button id="jump">ジャンプ</button><button id="dash">ダッシュ</button></div>
+  <div id="pad"><button id="L" aria-label="ひだり">◀</button><button id="R" aria-label="みぎ">▶</button><button id="jump">ジャンプ<kbd>↑</kbd></button><button id="dash">ダッシュ<kbd>↓</kbd></button></div>
 </div>
 <style>
 #scene{position:fixed;inset:0;pointer-events:none}
@@ -147,7 +148,26 @@ h1 small{display:block;font-size:.5em;color:var(--sun);-webkit-text-stroke-width
 @media (orientation:landscape) and (max-height:520px){#nb{top:12px;right:14px}}
 </style>
 <div id="note2" role="dialog" aria-label="ふくしゅうノート" hidden><div id="nbar"><button id="nx">とじる</button><b id="nc"></b><button id="np" aria-label="まえ">◀</button><button id="nn" aria-label="つぎ">▶</button></div><div id="nbody"></div></div>
-<section id="pause" class="screen" hidden><div class="card"><h2>ひとやすみ</h2><div class="row"><button id="quit">やめる</button><button id="resume" class="main">つづける</button></div></div></section>
+<style>
+#hb{position:absolute;top:10px;right:10px;min-height:44px;font-size:14px;padding:4px 12px;border-width:3px;box-shadow:none;background:#fffdf4}
+#title.course #hb{top:114px}@media (orientation:landscape) and (max-height:520px){#title.course #hb{top:12px;right:200px}}
+#ph{margin-top:14px;width:100%}
+#pad kbd{font:inherit;margin-left:8px;padding:1px 8px;border:2px solid;border-radius:7px}@media (pointer:coarse){#pad kbd{display:none}}
+#how{position:fixed;inset:0;z-index:5;background:#fffaf0;display:flex;flex-direction:column}
+#how header{background:#0f7f86;color:#fff;padding:10px 16px;font:400 24px/1.3 "Dela Gothic One",sans-serif;text-align:center}
+#hbody{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;width:100%;max-width:980px;margin:auto;padding:16px;display:grid;gap:18px 32px;align-content:safe center;word-break:keep-all;overflow-wrap:anywhere;font-size:18px;line-height:1.55}
+#hbody p{margin:0}#hbody svg{display:block;width:min(400px,100%);margin:0 auto 8px;font:800 24px "M PLUS Rounded 1c",sans-serif}
+#hbody dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 16px;align-items:center}#hbody dt{display:flex;gap:6px;justify-content:center}#hbody dd{margin:0}#hbody dd small{display:block;font-size:15px;color:#5d5058}
+#hbody dt b{min-width:50px;height:50px;line-height:42px;padding:0 10px;text-align:center;border:4px solid var(--ink);border-radius:12px;background:#fff;font-size:20px}#hbody dt .j{background:var(--sun);font-size:17px}#hbody dt .d{background:var(--red);color:#fff;font-size:17px}
+#hsw{margin-top:14px;min-height:44px;font-size:15px;padding:4px 12px;border-width:3px;box-shadow:none;touch-action:manipulation}
+#how footer{padding:10px 16px max(16px,env(safe-area-inset-bottom));display:flex;justify-content:center}#hgo{width:min(420px,100%);font-size:21px;touch-action:manipulation}
+#how button:focus-visible{outline-color:#0f7f86}
+@media (orientation:portrait) and (max-height:760px){#hbody{padding:10px 14px;gap:10px;font-size:16px}#hbody svg{width:236px;margin-bottom:4px}#hbody dl{gap:8px 12px}#hbody dt b{height:44px;line-height:36px;min-width:44px}#hbody dd small{font-size:14px}#hsw{margin-top:10px}#how header{font-size:20px;padding:7px}}
+@media (orientation:landscape){#hbody{grid-template-columns:1fr 1fr;align-items:center}}
+@media (orientation:landscape) and (max-height:520px){#how header{font-size:18px;padding:4px}#hbody{font-size:15px;padding:8px 16px;gap:8px 24px}#hbody dl{gap:6px 12px}#hbody dt b{height:40px;line-height:32px;min-width:42px}#hbody dd small{font-size:13px}#hbody svg{width:250px;margin-bottom:4px}#hsw{margin-top:6px}#how footer{padding:4px 16px 8px}#hgo{min-height:44px;padding:2px}}
+</style>
+<div id="how" role="dialog" aria-label="あそびかた" hidden><header id="ht"></header><div id="hbody"></div><footer><button id="hgo" class="main"></button></footer></div>
+<section id="pause" class="screen" hidden><div class="card"><h2>ひとやすみ</h2><button id="ph">あそびかた</button><div class="row"><button id="quit">やめる</button><button id="resume" class="main">つづける</button></div></div></section>
 <section id="result" class="screen" hidden><div class="card"><h2 id="rh"></h2><div id="time"></div><div id="note"></div><div id="stats"></div><div id="news" hidden></div><div id="miss"></div><button id="rn" hidden></button><div class="row"><button id="home">えらびなおす</button><button id="again" class="main">もういちど</button></div></div></section>
 
 <!-- three.js r160 (MIT License) https://threejs.org -->
@@ -1403,7 +1423,26 @@ $('np').onclick=()=>moveNote(-1);$('nn').onclick=()=>moveNote(1);$('nx').onclick
 $('rn').onclick=()=>openNote(missed.map(q=>book(grade).find(e=>key(e.q)===key(q))).filter(Boolean));
 
 
-function menu(){$('rn').textContent=hl('かいせつを みる','解説を見る');const g=page==='grade';$('title').classList.toggle('course',!g);$('tolist').hidden=!g;document.querySelector('h1').textContent=g?'ねこダッシュ':({lo:'1・2年生',mi:'3・4年生',hi:'5・6年生'})[grade];$('grades').hidden=!g;$('pickc').hidden=$('modes').hidden=$('gback').hidden=$('nb').hidden=g;if(g)return;
+/* ---- あそびかた：はじめて走る前に1回だけ自動で出る。画面とひとやすみからも開ける ---- */
+let hGo=null,hBack=null,hTouch=matchMedia('(pointer:coarse)').matches;
+const hw=(a,b)=>page==='grade'?a:hl(a,b);
+function drawHow(){
+ const gate=(x,n,ok)=>`<path d="M${x-42} 116V52h84v64" fill="none" stroke="${ok?'#2f9e44':'#8a7f88'}" stroke-width="9"/><rect x="${x-46}" y="34" width="92" height="42" rx="8" fill="${ok?'#bdf0a6':'#fff'}" stroke="#2b1b2e" stroke-width="4"/><text x="${x}" y="64" text-anchor="middle" fill="#2b1b2e">${n}</text>`;
+ const pic=`<svg viewBox="0 0 400 190" aria-hidden="true"><path d="M30 116H370L400 190H0Z" fill="#e8c793"/><path d="M146 116L132 190M254 116L268 190" stroke="#fff6dd" stroke-width="5" stroke-dasharray="14 9"/><text x="200" y="23" text-anchor="middle" fill="#2b1b2e">3＋4＝？</text>${gate(88,6)}${gate(200,7,1)}${gate(312,8)}<path d="M66 168C120 172 184 166 198 132" fill="none" stroke="#e2412e" stroke-width="7" stroke-linecap="round"/><path d="M182 138L200 118L212 142Z" fill="#e2412e"/><g fill="#2b1b2e"><path d="M26 160L29 139L40 149H50L61 139L64 160Z"/><circle cx="45" cy="163" r="19"/></g><path d="M45 160q-13 5-11 14 11 9 22 0 2-9-11-14Z" fill="#fff"/><circle cx="37" cy="158" r="4" fill="#ffd76b"/><circle cx="53" cy="158" r="4" fill="#ffd76b"/></svg>`;
+ const row=(k,a,b)=>`<dt>${k}</dt><dd>${a}${b?`<small>${b}</small>`:''}</dd>`;
+ const side=hw('みちを かえる','走る道を変える'),jp=hw('ジャンプで まるたなどを よける','ジャンプで丸太などをよける'),ds=hw('おしている あいだ、はやく はしる','押している間、速く走る');
+ $('ht').textContent=hw('あそびかた','遊び方');
+ $('hbody').innerHTML=`<div>${pic}<p>${hw('ねこは じぶんで はしるよ。もんだいを よんで、<b>ただしい こたえの ゲート</b>を くぐろう。','猫は自動で走ります。問題を読んで、<b>正しい答えのゲート</b>をくぐろう。')}</p></div><div><dl>${hTouch?
+  row('<b>◀</b><b>▶</b>',side,hw('ゆびを よこに すべらせても いいよ','指を横にすべらせてもOK'))+row(`<b class="j">ジャンプ</b>`,jp,hw('ゆびを うえに すべらせても いいよ','指を上にすべらせてもOK'))+row(`<b class="d">ダッシュ</b>`,ds):
+  row('<b>←</b><b>→</b>',side)+row('<b class="j">↑</b>',jp)+row('<b class="d">↓</b>',ds)+row('<b>Enter</b>',hw('えらんだ ボタンを おす','選んだボタンを押す'),hw('やじるしキーで えらべるよ','矢印キーで選べます'))
+ }</dl><button id="hsw">${hTouch?hw('キーボードで あそぶとき','キーボードで遊ぶとき'):hw('ゆびで あそぶとき','タッチで遊ぶとき')}</button></div>`;
+ $('hsw').onclick=()=>{hTouch=!hTouch;drawHow();$('hsw').focus()};
+ $('hgo').textContent=hGo?hw('スタート！','スタート！'):hw('とじる','閉じる')}
+function openHow(after,back){hGo=after;hBack=back;$('how').hidden=false;drawHow();$('hbody').scrollTop=0;$('hgo').focus()}
+function closeHow(run){$('how').hidden=true;save.how=1;store();const f=hGo;hGo=null;if(run&&f)f();else hBack?.focus()}
+$('hgo').onclick=()=>closeHow(true);$('hb').onclick=()=>openHow(null,$('hb'));$('ph').onclick=()=>openHow(null,$('ph'));
+
+function menu(){$('rn').textContent=hl('かいせつを みる','解説を見る');const g=page==='grade';$('title').classList.toggle('course',!g);$('tolist').hidden=!g;document.querySelector('h1').textContent=g?'ねこダッシュ':({lo:'1・2年生',mi:'3・4年生',hi:'5・6年生'})[grade];$('grades').hidden=!g;$('hb').hidden=false;$('hb').textContent=hw('あそびかた','遊び方');$('pickc').hidden=$('modes').hidden=$('gback').hidden=$('nb').hidden=g;if(g)return;
  {const n=dueList(grade).length;$('nb').innerHTML=hl('ふくしゅうノート','復習ノート')+(n?`<b>${n}</b>`:'')}
  const B=basics(grade),n=B.filter(k=>save.rec[k]).length,sk=secKey(grade);
  const all=Object.keys(MODES).filter(k=>MODES[k].g===grade),odd=all.length%2;$('modes').classList.toggle('c5',!!odd);all.sort((a,b)=>(MODES[a].chal|0)-(MODES[b].chal|0));
@@ -1426,6 +1465,7 @@ function menuKey(e){const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],Ar
  if(!o)return(L.find(b=>b.closest('#modes,#grades')||b.classList.contains('main'))||L[0])?.focus();
  const[a,b]=c(o);let best,bs=1e9;for(const z of L){if(z===o)continue;const[m,n]=c(z),f=(m-a)*v[0]+(n-b)*v[1],g=Math.abs((m-a)*v[1])+Math.abs((n-b)*v[0]);if(f>8&&f+g*2.2<bs){bs=f+g*2.2;best=z}}best?.focus()}
 addEventListener('keydown',e=>{
+ if(!$('how').hidden){if(e.key==='Escape')closeHow(false);else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();$('hbody').scrollBy(0,e.key==='ArrowUp'?-70:70)}else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('hgo')?$('hsw'):$('hgo')).focus()}return}
  if(!$('note2').hidden){if(e.key==='Escape')closeNote();else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();$('nbody').scrollBy(0,e.key==='ArrowUp'?-70:70)}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const O=[...$('nbody').querySelectorAll('.ops button:not(:disabled)')],n=e.key==='ArrowLeft'?-1:1;if(O.length)O[(Math.max(0,O.indexOf(document.activeElement))+n+O.length)%O.length].focus();else moveNote(n)}return}
  if(st==='scene'&&$('result').hidden){if(e.key==='Enter'&&sT>1)$('skip').click();return}
  if(st!=='run'&&st!=='count')return menuKey(e);
@@ -1440,7 +1480,7 @@ let was;const pause=()=>{if(st==='run'||st==='count'){was=st;st='pause';dashing=
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('pz').onclick=pause;$('resume').onclick=()=>{st=was;$('pause').hidden=true};$('quit').onclick=$('home').onclick=toTitle;$('again').onclick=()=>start(mode);
 const sndUI=()=>{$('snd').style.opacity=save.mute?.45:1;$('snd').style.textDecoration=save.mute?'line-through':'none'};$('snd').onclick=()=>{save.mute=!save.mute;sndUI();store()};sndUI();
-$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)start(b.dataset.m)});
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;save.how?start(m):openHow(()=>start(m),b)});
 
 /* ---- 画面サイズ ---- */
 function size(){const w=innerWidth||1,h=innerHeight||1,s=Math.min(1,460/Math.min(w,h));ren.setPixelRatio(1);ren.setSize(Math.round(w*s),Math.round(h*s),false);uRes.value.set(Math.round(w*s),Math.round(h*s));cam.aspect=w/h;cam.fov=Math.max(54,Math.min(82,2*Math.atan(.45/cam.aspect)*180/Math.PI));cam.updateProjectionMatrix()}
