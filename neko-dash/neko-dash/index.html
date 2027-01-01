@@ -1795,9 +1795,15 @@ function tick(dt){
  if(st==='run'){
   t+=dt;slow=Math.max(0,slow-dt);
   stum=Math.max(0,stum-dt);const K=KIND[save.cat],bs0=ch?(cur.sp||10)*mult:MODES[mode].sp||CFG.base,up=hill(d+1)-hill(d-1);
-  const tv=slow>0?3:stum>0?4:bs0+(ch?0:1)*Math.min(combo,6)*CFG.comboUp*bs0/10-up*bs0*.4+(upper?bs0*.25:0)+(dashing?Math.max(6,CFG.base+CFG.dash-bs0)+(K.dash||0):0);v+=(tv-v)*Math.min(1,dt*(slow>0||stum>0?9:3.5));d+=v*dt;
+  const tv=slow>0?3:stum>0?4:bs0+(ch?0:1)*Math.min(combo,6)*CFG.comboUp*bs0/10-up*bs0*.4+(upper?bs0*.25:0)+(dashing?Math.max(6,CFG.base+CFG.dash-bs0)+(K.dash||0):0);v+=(tv-v)*Math.min(1,dt*(slow>0||stum>0?9:3.5));
+  /* ばねで跳んだあとは、遅いコースでも必ず雲の道の端まで届く速さにする */
+  if(upper&&roads.length){const q=roads[roads.length-1],G=grav(),left=q.a+.6-d;if(left>0&&(vy>0||y>HIGH)){const T=(vy+Math.sqrt(Math.max(0,vy*vy+2*G*(y-HIGH))))/G;v=Math.max(v,left/Math.max(.05,T-.06))}}
+  d+=v*dt;
   const on=roads.some(q=>d>q.a-.5&&d<q.b),py=y;vy-=grav()*dt;y+=vy*dt;floor=on&&py>=HIGH-.05?HIGH:0;if(y<=floor){y=floor;vy=0}
-  if(upper&&qi>=CFG.gates&&!on)upper=false;dropRoads();
+  if(upper&&qi>=CFG.gates&&!on)upper=false;
+  /* 雲の道から落ちたら、下の道のゲートに切りかえる */
+  if(upper&&vy<=0&&y<HIGH-.3){upper=false;dropRoads(true);upFish.forEach(f=>f.visible=false)}
+  dropRoads();
   if(spring.visible&&Math.abs(spring.position.z+d)<1.1&&Math.abs(spring.position.x-x)<1.2&&y<1.2)launch();
   for(const o of obs){const m=o.m;if(!m||!m.visible||upper||y>3)continue;const g=o.d-d;if(!hint&&g>0&&g<15){hint=1;say('ジャンプ！')}if(Math.abs(g)<.75&&Math.abs(o.x-x)<(o.kind==='log'?9:1.25)&&y<(o.kind==='log'?.6:.75)){m.visible=false;stum=.7;shake=calm?0:.25;tone(150,.25,'sawtooth',.07,0,70);burst(x,d+2)}}
   for(const g of gates)if(g===gates[qi%2]&&qi<CFG.gates&&showT<=0)g.position.y+=((upper?HIGH:0)-g.position.y)*Math.min(1,dt*5);
